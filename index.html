@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Browser</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="browser-container">
+    <!-- Barra de Abas -->
+    <div class="tabs-bar" id="tabs-bar">
+      <div class="tabs-container" id="tabs-container"></div>
+      <button class="new-tab-btn" id="new-tab-btn" title="Nova aba">
+        <i class="bi bi-plus"></i>
+      </button>
+    </div>
+
+    <!-- Barra de Navegação -->
+    <div class="navbar">
+      <div class="nav-controls">
+        <button id="back-btn" class="nav-btn" title="Voltar">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <button id="forward-btn" class="nav-btn" title="Avançar">
+          <i class="bi bi-arrow-right"></i>
+        </button>
+        <button id="refresh-btn" class="nav-btn" title="Atualizar">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button id="home-btn" class="nav-btn" title="Página Inicial">
+          <i class="bi bi-house"></i>
+        </button>
+      </div>
+
+      <div class="url-bar">
+        <i class="bi bi-search url-icon"></i>
+        <input type="text" id="url-input" placeholder="Pesquise no Google ou digite uma URL">
+        <button id="go-btn" class="go-btn" style="display: none;">
+          <i class="bi bi-arrow-right-circle-fill"></i>
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <button id="ai-chat-btn" class="nav-btn ai-btn" title="Assistente IA">
+          <i class="bi bi-stars"></i>
+        </button>
+        <button id="settings-btn" class="nav-btn" title="Configurações">
+          <i class="bi bi-gear"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Container Principal -->
+    <div class="main-container">
+      <!-- Container de Webviews -->
+      <div class="webviews-container" id="webviews-container"></div>
+
+      <!-- Painel de IA (Chat + Agente integrados) -->
+      <div id="ai-panel" class="ai-panel">
+        <div class="ai-panel-header">
+          <div class="ai-panel-title">
+            <i class="bi bi-stars"></i>
+            <span>Assistente IA</span>
+          </div>
+          <div class="ai-panel-actions">
+            <button id="clear-chat-btn" class="header-btn" title="Limpar conversa">
+              <i class="bi bi-trash3"></i>
+            </button>
+            <button id="close-ai-panel" class="header-btn">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="ai-panel-content" id="ai-panel-content">
+          <!-- Conteúdo será preenchido dinamicamente -->
+        </div>
+
+        <div class="ai-input-container">
+          <div class="ai-mode-toggle">
+            <button class="mode-btn active" data-mode="chat" title="Modo Chat">
+              <i class="bi bi-chat-dots"></i>
+              <span>Chat</span>
+            </button>
+            <button class="mode-btn" data-mode="agent" title="Modo Agente">
+              <i class="bi bi-robot"></i>
+              <span>Agente</span>
+            </button>
+          </div>
+          
+          <!-- Ações Rápidas do Agente -->
+          <div class="agent-quick-panel" id="agent-quick-panel" style="display: none;">
+            <div class="agent-suggestions" id="agent-suggestions">
+              <button class="agent-suggestion" data-cmd="Faça login com email teste@email.com e senha 123456">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+              </button>
+              <button class="agent-suggestion" data-cmd="Preencha o formulário com dados de teste">
+                <i class="bi bi-ui-checks"></i> Preencher Form
+              </button>
+              <button class="agent-suggestion" data-cmd="Clique no botão de enviar/submit">
+                <i class="bi bi-cursor"></i> Clicar Submit
+              </button>
+              <button class="agent-suggestion" data-cmd="Extraia todos os dados da tabela">
+                <i class="bi bi-table"></i> Extrair Tabela
+              </button>
+              <button class="agent-suggestion" data-cmd="Navegue para a próxima página">
+                <i class="bi bi-arrow-right-circle"></i> Próxima Página
+              </button>
+              <button class="agent-suggestion" data-cmd="Aceite os cookies/termos">
+                <i class="bi bi-shield-check"></i> Aceitar Cookies
+              </button>
+            </div>
+          </div>
+          
+          <div class="ai-input-wrapper">
+            <textarea id="ai-input" placeholder="Pergunte algo sobre a página..." rows="1"></textarea>
+          </div>
+          <button id="ai-send-btn" title="Enviar">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Painel de Configurações -->
+      <div class="settings-panel" id="settings-panel">
+        <div class="settings-header">
+          <h2><i class="bi bi-gear"></i> Configurações</h2>
+          <button id="close-settings" class="header-btn">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <div class="settings-content">
+          <div class="settings-card">
+            <div class="card-header">
+              <i class="bi bi-robot"></i>
+              <span>API de IA</span>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>Chave da API Together AI</label>
+                <input type="password" id="ai-api-key" placeholder="Sua chave da API">
+              </div>
+              <div class="form-group">
+                <label>Modelo de IA</label>
+                <select id="ai-model" class="model-select">
+                  <option value="deepseek-ai/DeepSeek-V3">DeepSeek-V3 (Recomendado)</option>
+                  <option value="meta-llama/Llama-3.3-70B-Instruct-Turbo">Llama 3.3 70B Turbo</option>
+                  <option value="Qwen/QwQ-32B-Preview">QwQ 32B</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Página Inicial</label>
+                <input type="text" id="home-url" value="https://www.google.com">
+              </div>
+              <input type="hidden" id="ai-api-url" value="https://api.together.xyz/v1/chat/completions">
+              <button id="save-settings-btn" class="save-btn">
+                <i class="bi bi-check-circle"></i> Salvar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+
+</html>
